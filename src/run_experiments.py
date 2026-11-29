@@ -31,8 +31,8 @@ from tuning import METHODS, tune
 
 RAW = CACHE / "raw"
 # najwolniejsze połączenia na początek kolejki — lepsze rozłożenie pracy na procesy
-SLOW_FIRST = ["SVC (RBF)", "RandomForest", "KNN", "LinearSVC", "LogisticRegression",
-              "SGDClassifier", "Naive Bayes"]
+SLOW_FIRST = ["SGDClassifier", "RidgeClassifier", "KNN", "LinearSVC", "LogisticRegression",
+              "Perceptron", "Naive Bayes"]
 
 
 def _raw_path(rep, clf):

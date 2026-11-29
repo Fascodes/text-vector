@@ -10,11 +10,10 @@ Spec parametru: ("log", lo, hi, siatka) | ("int", lo, hi, siatka) |
                 ("cat", [opcje])  (siatka = wszystkie opcje)
 """
 from scipy.stats import loguniform, randint
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.linear_model import LogisticRegression, SGDClassifier
+from sklearn.linear_model import LogisticRegression, Perceptron, RidgeClassifier, SGDClassifier
 from sklearn.naive_bayes import ComplementNB, GaussianNB
 from sklearn.neighbors import KNeighborsClassifier
-from sklearn.svm import SVC, LinearSVC
+from sklearn.svm import LinearSVC
 
 from config import SEED
 
@@ -45,10 +44,9 @@ CLASSIFIERS = {
         "space": {"C": ("log", 1e-3, 1e1, [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0]),
                   "loss": ("cat", ["hinge", "squared_hinge"])},
     },
-    "SVC (RBF)": {
-        "make": lambda kind, **p: SVC(kernel="rbf", cache_size=1000, random_state=SEED, **p),
-        "space": {"C": ("log", 1e-1, 1e2, [0.3, 1.0, 3.0, 10.0]),
-                  "gamma": ("log", 1e-4, 1e1, [0.001, 0.01, 0.1, 1.0])},
+    "RidgeClassifier": {
+        "make": lambda kind, **p: RidgeClassifier(random_state=SEED, **p),
+        "space": {"alpha": ("log", 1e-2, 1e3, [0.01, 0.1, 0.3, 1.0, 3.0, 10.0, 100.0, 1000.0])},
     },
     "KNN": {
         "make": lambda kind, **p: KNeighborsClassifier(algorithm="brute", **p),
@@ -56,11 +54,11 @@ CLASSIFIERS = {
                   "weights": ("cat", ["uniform", "distance"]),
                   "metric": ("cat", ["cosine", "euclidean"])},
     },
-    "RandomForest": {
-        "make": lambda kind, **p: RandomForestClassifier(random_state=SEED, n_jobs=1, **p),
-        "space": {"n_estimators": ("int", 50, 300, [100, 200]),
-                  "max_features": ("cat", ["sqrt", "log2"]),
-                  "min_samples_leaf": ("int", 1, 10, [1, 3, 8])},
+    "Perceptron": {
+        "make": lambda kind, **p: Perceptron(max_iter=100, tol=1e-4, random_state=SEED, **p),
+        "space": {"penalty": ("cat", [None, "l2", "l1"]),
+                  "alpha": ("log", 1e-7, 1e-2, [1e-6, 1e-5, 1e-4, 1e-3]),
+                  "eta0": ("log", 1e-2, 1e1, [0.1, 1.0])},
     },
     "SGDClassifier": {
         "make": lambda kind, **p: SGDClassifier(max_iter=100, tol=1e-4, random_state=SEED, **p),
