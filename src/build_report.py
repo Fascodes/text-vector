@@ -73,6 +73,7 @@ def md_paragraphs(text):
     out = []
     for block in text.strip().split("\n\n"):
         block = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", block.strip())
+        block = re.sub(r"`(.+?)`", r'<font face="Courier">\1</font>', block)
         if block.startswith("## "):
             out.append(Paragraph(block[3:], H2))
         elif block.startswith("- "):
@@ -102,7 +103,7 @@ def build():
     s.append(Paragraph("1. Zbiór danych i preprocessing", H2))
     n_tr = next(iter(info.values())).get("n_train", 8529)
     n_te = next(iter(info.values())).get("n_test", 2133)
-    s += md_paragraphs(f"""
+    s += md_paragraphs("""
 Zbiór **Sentence Polarity v1.0** (Pang i Lee, 2005), wczytany z NLTK (`sentence_polarity`): 10 662 zdania
 z recenzji filmowych serwisu Rotten Tomatoes, po 5 331 pozytywnych (etykieta 1) i negatywnych (etykieta 0).
 Zdania są krótkie — średnio 21 tokenów przed i 10,5 po preprocessingu.
@@ -114,13 +115,14 @@ negacje (not, no, nor, never oraz wszystkie formy z „n't” i „cannot”, sp
 bo w analizie sentymentu odwracają wydźwięk („not funny”). Wszystkie reprezentacje korzystają z tego
 samego tekstu po preprocessingu.
 
-Podział: stratyfikowany, {int((1 - TEST_SIZE) * 100)}% zbiór uczący ({n_tr} zdań) / {int(TEST_SIZE * 100)}%
-zbiór testowy ({n_te} zdań), `random_state=42`. Zbiór testowy jest używany wyłącznie do końcowej oceny.
-Strojenie odbywa się {CV_FOLDS}-krotną stratyfikowaną walidacją krzyżową na zbiorze uczącym; optymalizowana
+Podział: stratyfikowany, @TR@% zbiór uczący (@NTR@ zdań) / @TE@%
+zbiór testowy (@NTE@ zdań), `random_state=42`. Zbiór testowy jest używany wyłącznie do końcowej oceny.
+Strojenie odbywa się @CV@-krotną stratyfikowaną walidacją krzyżową na zbiorze uczącym; optymalizowana
 metryka to F1 klasy pozytywnej. Każda reprezentacja (słownik, IDF, Word2Vec, Doc2Vec, standaryzacja) jest
 dopasowywana wyłącznie na części uczącej danego fałdu, a na końcu — na całym zbiorze uczącym; dane walidacyjne
 i testowe są tylko transformowane, więc nie ma wycieku informacji.
-"""))
+""".replace("@TR@", str(int((1 - TEST_SIZE) * 100))).replace("@TE@", str(int(TEST_SIZE * 100)))
+        .replace("@NTR@", str(n_tr)).replace("@NTE@", str(n_te)).replace("@CV@", str(CV_FOLDS)))
 
     # 2. reprezentacje
     s.append(Paragraph("2. Reprezentacje tekstu", H2))
@@ -150,7 +152,7 @@ z rozkładów (log-jednostajny / całkowity / kategoryczny), **grid search** prz
 najlepsze parametry są użyte do uczenia na całym zbiorze uczącym i oceny na testowym. Ziarno losowości 42.
 SVC z jądrem RBF i lasy losowe zostały pominięte ze względu na koszt na rzadkich macierzach z dziesiątkami
 tysięcy cech (pojedyncze dopasowanie ~1,5 min na TF-IDF znakowym).
-"""))
+""")
     rows = [["Klasyfikator", "Przestrzeń przeszukiwania"]]
     for c in CLASSIFIERS:
         sp = CLASSIFIERS[c]["space"]

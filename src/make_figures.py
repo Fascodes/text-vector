@@ -127,7 +127,7 @@ def plot_tuning(df):
     piv = df.pivot_table(index=["representation", "classifier"], columns="method",
                          values="cv_f1", observed=True)
     data = [(piv["grid"] - piv["random"]).values * 100, (piv["optuna"] - piv["random"]).values * 100]
-    bp = ax.boxplot(data, vert=False, widths=0.5, patch_artist=True,
+    bp = ax.boxplot(data, orientation="horizontal", widths=0.5, patch_artist=True,
                     medianprops=dict(color=INK, linewidth=1.5))
     for patch, m in zip(bp["boxes"], ["grid", "optuna"]):
         patch.set_facecolor(METHOD_COLOR[m])
